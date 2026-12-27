@@ -3,7 +3,14 @@ function setTool(name){
  active=name;body.classList.toggle('drawing',!!name)
  all('#tools button').forEach(b=>b.classList.toggle('active',b.textContent===name))
 }
-function hideTools(){if(tray.hidden)return;setTool('');tray.hidden=true;body.classList.remove('toolbox');fit()}
+const penButton=$('#pen')
+penButton.classList.toggle('showHint',!prefs.penUsed)
+function hideTools(){
+ if(tray.hidden)return
+ setTool('');tray.hidden=true;body.classList.remove('toolbox')
+ penButton.setAttribute('aria-expanded','false')
+ fit()
+}
 function syncTray(){
  const b=$('#targetPage')
  b.textContent='Page '+focusPage+(single?'':' ⇄')
@@ -11,11 +18,17 @@ function syncTray(){
  b.onclick=()=>{focusPage=focusPage===page?page+1:page;syncTray()}
 }
 function showTools(){
+ penButton.setAttribute('aria-expanded','true')
+ if(!prefs.penUsed){
+  prefs.penUsed=true
+  penButton.classList.remove('showHint')
+  persist()
+ }
  syncTray()
  tray.hidden=false;body.classList.add('toolbox');fit();setTool('Pen')
  toast('Draw on a page · Done puts the pen away')
 }
-$('#pen').onclick=()=>{
+penButton.onclick=()=>{
  if(turn)return
  if(!tray.hidden){hideTools();return}
  if(!page||page===last){go(openTo());const wait=()=>turn?requestAnimationFrame(wait):showTools();wait()}else showTools()
