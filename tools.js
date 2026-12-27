@@ -3,7 +3,7 @@ function setTool(name){
  active=name;body.classList.toggle('drawing',!!name)
  all('#tools button').forEach(b=>b.classList.toggle('active',b.textContent===name))
 }
-function hideTools(){setTool('');tray.hidden=true;body.classList.remove('toolbox')}
+function hideTools(){if(tray.hidden)return;setTool('');tray.hidden=true;body.classList.remove('toolbox');fit()}
 function syncTray(){
  const b=$('#targetPage')
  b.textContent='Page '+focusPage+(single?'':' ⇄')
@@ -12,7 +12,7 @@ function syncTray(){
 }
 function showTools(){
  syncTray()
- tray.hidden=false;body.classList.add('toolbox');setTool('Pen')
+ tray.hidden=false;body.classList.add('toolbox');fit();setTool('Pen')
  toast('Draw on a page · Done puts the pen away')
 }
 $('#pen').onclick=()=>{
@@ -31,7 +31,7 @@ function notes(){
 }
 function noteCount(){
  const button=$('#messages')
- if(button)button.textContent='Saved notes ('+notes().length+')'
+ if(button)button.textContent='Saved ('+notes().length+')'
 }
 function listNotes(){
  const entries=notes()
@@ -87,7 +87,7 @@ function editNote(n,p,original){
  }
 }
 const messages=document.createElement('button')
-messages.id='messages';messages.onclick=listNotes;$('#tools').append(messages);noteCount()
+messages.id='messages';messages.title='Saved notes';messages.onclick=listNotes;$('#tools').append(messages);noteCount()
 function paint(canvas,n,preview){
  const c=canvas.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,480,720)
  const list=prefs.ink[n]||[]
@@ -129,7 +129,7 @@ function refreshInk(){
  const c=$('#sheets [data-n="'+focusPage+'"] canvas');if(c)paint(c,focusPage);persist()
 }
 function commit(s){(prefs.ink[focusPage]||=[]).push(s);redo[focusPage]=[];refreshInk()}
-function point(e){const r=e.target.getBoundingClientRect();return [Math.round((e.clientX-r.x)/(scale*.91)),Math.round((e.clientY-r.y)/(scale*.91)),e.pressure||.5]}
+function point(e){const r=e.target.getBoundingClientRect();return [Math.round((e.clientX-r.x)*480/r.width),Math.round((e.clientY-r.y)*720/r.height),e.pressure||.5]}
 sheets.addEventListener('pointerdown',e=>{
  if(!active||turn||stroke||e.target.tagName!=='CANVAS')return
  e.preventDefault();e.stopPropagation();focusPage=+e.target.closest('.page').dataset.n;syncTray()
@@ -186,7 +186,7 @@ $('#save').onclick=async()=>{
  out.width=960;out.height=1440
  const c=out.getContext('2d'),root=el.getBoundingClientRect()
  c.scale(2,2);c.fillStyle=getComputedStyle(el).backgroundColor;c.fillRect(0,0,480,720)
- const rect=r=>[(r.left-root.left)/(scale*.91),(r.top-root.top)/(scale*.91),r.width/(scale*.91),r.height/(scale*.91)]
+ const rect=r=>[(r.left-root.left)/(root.width/480),(r.top-root.top)/(root.width/480),r.width/(root.width/480),r.height/(root.width/480)]
  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),range=new Range()
  for(let t=walker.nextNode();t;t=walker.nextNode()){
  const style=getComputedStyle(t.parentElement);c.font=style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;c.fillStyle=style.color;c.textBaseline='middle'

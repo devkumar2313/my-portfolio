@@ -87,12 +87,17 @@ $('#sound').onclick=()=>{
  toast(muted?'Sound off':'Sound on')
 }
 function fit(){
- const w=innerWidth,h=innerHeight,compact=w<=780||h<=540
- single=w<760
+ const w=innerWidth,h=innerHeight
+ const compact=w<=900||h<=540||w<h
+ const sideways=compact&&w>h&&h<=540
+ single=compact&&(!sideways||w<740)
  body.classList.toggle('single',single)
- const margin=single?(h<=540?116:38):Math.max(152,w*.14)
- const reserve=h<=540?86:compact?158:100
- scale=Math.min((w-margin)/(single?480:960),(h-reserve)/720,2.6)
+ body.classList.toggle('compact',compact)
+ body.classList.toggle('sideways',sideways)
+ const stage=$('#stage')
+ const availableWidth=compact?stage.clientWidth-18:w-Math.max(152,w*.14)
+ const availableHeight=compact?stage.clientHeight-26:h-100
+ scale=Math.max(.1,Math.min(availableWidth/(single?480:960),availableHeight/720,2.6))
  body.style.setProperty('--scale',scale);body.style.setProperty('--half',360*scale+'px')
 }
 function normalized(n){return n===0||n===last||single?n:n-(1-n%2)}

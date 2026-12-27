@@ -37,7 +37,18 @@ const script=`
  }
  render(7,false);edition(1,false);check(page===7,'theme position')
  const first=focusPage
- showTools();setTool('Note')
+ showTools()
+ const box=el=>el.getBoundingClientRect()
+ if(body.classList.contains('compact')){
+ const r=box(book),t=box(tray)
+ check(r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,'book bounds')
+ check(r.right<=t.left||r.bottom<=t.top,'tray overlap')
+ check(tray.scrollWidth<=tray.clientWidth&&tray.scrollHeight<=tray.clientHeight,'tray overflow')
+ const target=$('#sheets canvas'),a=box(target)
+ const xy=point({target,clientX:a.left+a.width/2,clientY:a.top+a.height/2})
+ check(xy[0]===240&&xy[1]===360,'pen calibration')
+ }
+ setTool('Note')
  editNote(first,[465,695])
  document.getElementById('stick').click()
  check(modal.open&&notes().length===0,'blank note')
@@ -84,6 +95,11 @@ http.createServer((req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Content-Type','text/html; charset=utf-8')
  let p=req.url.slice(1)
+ if(p==='phones'||p==='land'||p==='suite'){
+ const sizes=p==='phones'?[[320,568,'cover'],[390,800,'read'],[375,667,'draw']]:p==='land'?[[667,375,'draw'],[844,390,'read']]:[[320,568],[390,844],[667,375],[844,390],[768,1024],[1280,780]]
+ return res.end('<body style="margin:0"><div id="report"></div><script>onmessage=e=>{if(e.origin===location.origin&&typeof e.data==="string")document.getElementById("report").innerText+=e.data+" | "}</script>'+sizes.map(([w,h,view])=>'<iframe style="border:0;vertical-align:top" width="'+w+'" height="'+h+'" src="'+(view||'test')+'"></iframe>').join(''))
+ }
+ if(['cover','read','draw'].includes(p))return res.end(html.replace('</body>',()=>'<script>persist=()=>true;prefs={ink:{},favs:[]};edition('+['cover','read','draw'].indexOf(p)+',false);render('+(p==='cover'?0:3)+',false);'+(p==='draw'?'showTools()':'')+'</script></body>'))
  if(p==='book')return res.end(html)
  if(!p){res.setHeader('content-type','text/html');return res.end('<body style="margin:0"><div id="report"></div><script>onmessage=e=>{if(e.origin===location.origin&&typeof e.data==="string")document.getElementById("report").innerText+=String(e.data)+" | "}</script><iframe width="390" height="830" src="test"></iframe><iframe width="1280" height="780" src="test"></iframe>')}
  if(p==='test')return res.end(html.replace('</body>',()=>'<script>'+script+'</script></body>'))

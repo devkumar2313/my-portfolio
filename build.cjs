@@ -29,6 +29,8 @@ const setup='globalThis.bookMedia='+JSON.stringify(media)+';\n'+
 const code=[setup,source.replace("cv='assets/"+pdf+"'","cv=localResume"),read('book.js'),read('tools.js')].join('\n;\n')
 new Function(code)
 const html=read('template.html')
+ .replace('assets/favicon.jpeg','data:image/jpeg;base64,'+bytes('favicon.jpeg'))
+ .replace('assets/favicon-round.svg','data:image/svg+xml;base64,'+bytes('favicon-round.svg'))
  .replace(/<link rel="preload".*?href="book.css">/,()=>'<style>'+styles+'</style><script>'+art+'</script>')
  .replace(/<script src="pages.js".*?src="tools.js"><\/script>/,()=>'<script>'+code+'</script>')
 if(html.includes('<script src=')||!html.includes('globalThis.bookMedia=')||!html.includes('<style>'))throw Error('Incomplete bundle')
